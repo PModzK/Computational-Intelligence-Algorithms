@@ -1,33 +1,117 @@
 import pandas as pd
 from main_functions import *
 from collections import deque
-#Parametry
+import numpy as np
+import time
 
-##liczba iteracji bez poprawy
-n_iter_values = [5,10,20]
-
-##długość listy tabu
-taboo_list_lengths = [3,5,7]
-
-##rodzaj sąsiedztwa
-
-#Import danych danych
-data_48 = pd.read_excel('data/Dane_TSP_48.xlsx', index_col=0).to_numpy()
-data_76 = pd.read_excel('data/Dane_TSP_76.xlsx', index_col=0).to_numpy()
-data_127 = pd.read_excel('data/Dane_TSP_127.xlsx', index_col=0).to_numpy()
-
-def taboo_search_result(data, n_iter, taboo_list_length, n):
+def taboo_search_result(data, n_iter, taboo_list_length, neighborhood: str):
     order = random_order(len(data))
-    current_result = Result(order, road_length(data, order))
-    best_result = current_result
+    current_order = order
+    current_length = road_length(data, order)
+    best_order = order
+    best_length = current_length
     taboo_list = deque([], maxlen=taboo_list_length)
+    iteration = 0
+    while iteration < n_iter:
+        match neighborhood:
+            case "swap":
+                change = ts_iteration_swap(data, taboo_list, current_order, best_length)
+                current_order = swap_move(current_order, change[0], change[1])
+                taboo_list.append(change)
+            case "2opt":
+                change = ts_iteration_2opt(data, taboo_list, current_order, best_length)
+                current_order = two_opt_move(current_order, change[0], change[1])
+                taboo_list.append(change)
+            case "insert":
+                change = ts_iteration_insert(data, taboo_list, current_order, best_length)
+                current_order = insert_move(current_order, change[0], change[1])
+                taboo_list.append(change)
+            case _:
+                "Neighborhood type error"
+        current_length = road_length(data, current_order)
+        if best_length > current_length:
+            best_length = current_length
+            best_order = current_order
+        iteration += 1
+    return [best_order, best_length]
 
-
-def taboo_search_iteration(data, taboo_list, current_result : Result):
+def ts_iteration_swap(data, taboo_list, current_order, best_length):
     change_options = []
     #Generating possible swaps
-    for i in range(0,len(current_result.order)):
-        for j in range(i+1, len(current_result.order)+1):
-            new_order = swap_order(current_result.order, i, j)
-            change_options.append([road_length(data, new_order)-current_result.length, [i,j]])
+    for i in range(0,len(current_order)-1):
+        for j in range(i+1, len(current_order)):
+            new_order = swap_move(current_order, i, j)
+            change_options.append([road_length(data, new_order), [i,j]])
     change_options = sorted(change_options, key=lambda x: x[0])
+    # checking options
+    for option in change_options:
+        if option[1] not in taboo_list:
+            return option[1]
+        else:
+            if option[0] < best_length:
+                return option[1]
+        continue
+    return None
+
+def ts_iteration_2opt(data, taboo_list, current_order, best_length):
+    change_options = []
+    #Generating possible swaps
+    for i in range(0,len(current_order)-1):
+        for j in range(i+1, len(current_order)):
+            new_order = two_opt_move(current_order, i, j)
+            change_options.append([road_length(data, new_order), [i,j]])
+    change_options = sorted(change_options, key=lambda x: x[0])
+    # checking options
+    for option in change_options:
+        if option[1] not in taboo_list:
+            return option[1]
+        else:
+            if option[0] < best_length:
+                return option[1]
+        continue
+    return None
+
+def ts_iteration_insert(data, taboo_list, current_order, best_length):
+    change_options = []
+    #Generating possible inserts
+    for i in range(0,len(current_order)):
+        for j in range(0, len(current_order)):
+            if i!=j:
+                new_order = insert_move(current_order, i, j)
+                change_options.append([road_length(data, new_order), [i,j]])
+    change_options = sorted(change_options, key=lambda x: x[0])
+    #checking options
+    for option in change_options:
+        if option[1] not in taboo_list:
+            return option[1]
+        else:
+            if option[0] < best_length:
+                return option[1]
+        continue
+    return None
+
+def compare_taboo_search(data, iteration_numbers, taboo_list_lengths, neighborhood_types, n_tries):
+    dataframe = []
+    orders = []
+    num_done = 0
+    for n_iter in iteration_numbers:
+        for taboo_list_length in taboo_list_lengths:
+            for neighborhood_type in neighborhood_types:
+                for i in range(0,n_tries):
+                    start = time.perf_counter()
+                    result = taboo_search_result(data, n_iter, taboo_list_length, neighborhood_type)
+                    end = time.perf_counter()
+                    dataframe.append([n_iter, taboo_list_length, neighborhood_type, result[1], end - start])
+                    orders.append(result[0])
+                    num_done += 1
+                    print(num_done)
+    df_results = pd.DataFrame(dataframe, columns=["Number of iterations", "Taboo list length", "Neighborhood structure", "Result", "Time"])
+    df_orders = pd.DataFrame(orders)
+    try:
+        with pd.ExcelWriter("./results/results_"+str(len(data))+".xlsx", mode="w", engine="openpyxl") as writer:
+            df_results.to_excel(writer, sheet_name="Results", index=False, header=True)
+            df_orders.to_excel(writer, sheet_name="Order", index=False, header=False)
+    except:
+        print("excel creation failed")
+    np_orders = np.array(orders)
+    np.savetxt("./results/orders/orders_"+str(len(data))+".txt", np_orders, fmt='%d', delimiter=' ')
