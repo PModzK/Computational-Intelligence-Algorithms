@@ -16,7 +16,7 @@ def road_length(data, order):
 def task_completion_time(data, order):
     time_df = []
     m = len(data[0])
-    time_df.append(data[order[0]])
+    time_df.append(data[order[0]].copy())
     for i in range(1, m):
         time_df[0][i] += time_df[0][i-1]
     for i in range(1, len(order)):
