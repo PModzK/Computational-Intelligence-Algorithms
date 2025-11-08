@@ -5,11 +5,9 @@ import numpy as np
 import time
 
 def taboo_search_result(data, n_iter, taboo_list_length, neighborhood: str, length_function):
-    order = random_order(len(data))
-    current_order = order
-    current_length = length_function(data, order)
-    best_order = order
-    best_length = current_length
+    current_order = random_order(len(data))
+    current_length = length_function(data, current_order)
+    best_order, best_length = current_order, current_length
     taboo_list = deque([], maxlen=taboo_list_length)
     iteration = 0
     while iteration < n_iter:

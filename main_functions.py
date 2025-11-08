@@ -26,24 +26,28 @@ def task_completion_time(data, order):
         time_df.append(row)
     return time_df[-1][-1]
 
-
 def random_order(n):
     order = list(range(n))
     random.shuffle(order)
     return order
 
 def swap_move(order, index1, index2):
-    new_order = order.copy()  # <-- kopiujemy listę
+    new_order = order.copy()
     new_order[index1], new_order[index2] = new_order[index2], new_order[index1]
     return new_order
 
 def two_opt_move(order, index1, index2):
+    if index1 > index2:
+        index1, index2 = index2, index1
     new_order = order.copy()
     new_order[index1:index2 + 1] = reversed(order[index1:index2 + 1])
     return new_order
-
 
 def insert_move(order, index1, index2):
     new_order = order.copy()
     new_order.insert(index2, new_order.pop(index1))
     return new_order
+
+
+
+
