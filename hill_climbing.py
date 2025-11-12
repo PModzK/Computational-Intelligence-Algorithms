@@ -1,26 +1,25 @@
+from operator import truediv
+
 import pandas as pd
 from main_functions import *
-from collections import deque
-import numpy as np
 import time
 
 def hill_climbing_result(data, n_iter, iter_type, length_function, neighborhood_function):
     current_order = random_order(len(data))
     current_length = length_function(data, current_order)
-    best_order, best_length = current_order, current_length
     iteration = 0
     while iteration < n_iter:
         i, j = random.sample(range(len(data)), 2)
         new_order = neighborhood_function(current_order, i, j)
         new_length = length_function(data, new_order)
-        if new_length < best_length:
-            best_order, best_length = new_order, new_length
+        if new_length < current_length:
+            current_order, current_length = new_order, new_length
             if iter_type == "improvement":
                 iteration = 0
         else:
             if iter_type == "improvement":
                 iteration += 1
-        if iteration != "improvement" :
+        if iter_type != "improvement" :
             iteration += 1
     return [current_order, current_length]
 
@@ -32,7 +31,7 @@ def compare_hill_climbing(data, filename, iteration_numbers, iteration_types, ne
         n_iters = iteration_numbers[iter_type]
         for n_iter in n_iters:
             for neighborhood_type in neighborhood_types:
-                for i in range(0, n_tries):
+                for i in range(n_tries):
                     start = time.perf_counter()
                     result = []
                     match neighborhood_type:
@@ -57,5 +56,3 @@ def compare_hill_climbing(data, filename, iteration_numbers, iteration_types, ne
             df_orders.to_excel(writer, sheet_name="Order", index=False, header=False)
     except:
         print("excel creation failed")
-    np_orders = np.array(orders)
-    np.savetxt("./results/orders/orders_"+str(len(data))+".txt", np_orders, fmt='%d', delimiter=' ')

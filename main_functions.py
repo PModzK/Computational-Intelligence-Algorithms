@@ -1,17 +1,10 @@
 import random
+import numpy as np
 
-class Result:
-    order = []
-
-    def __init__(self, order, length):
-        self.order = order
-        self.length = length
 
 def road_length(data, order):
-    length = 0
-    for i in range(0, len(order)-1):
-        length += data[order[i]][order[i+1]]
-    return length + data[order[-1]][order[0]]
+    order = np.array(order)
+    return np.sum(data[order, np.roll(order, -1)])
 
 def task_completion_time(data, order):
     time_df = []
