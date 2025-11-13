@@ -6,18 +6,18 @@ def road_length(data, order):
     order = np.array(order)
     return np.sum(data[order, np.roll(order, -1)])
 
-def task_completion_time(data, order):
-    time_df = []
-    m = len(data[0])
-    time_df.append(data[order[0]].copy())
-    for i in range(1, m):
-        time_df[0][i] += time_df[0][i-1]
-    for i in range(1, len(order)):
-        row = [data[order[i]][0]+time_df[i-1][0]]
-        for j in range(1, m):
-            row.append(data[order[i]][j]+max(row[j-1], time_df[i-1][j]))
-        time_df.append(row)
-    return time_df[-1][-1]
+def task_completion_time_np(data, order):
+    data = np.array(data)
+    data = data[order]
+    n, m = data.shape
+
+    completion = np.zeros((n, m))
+    completion[0] = np.cumsum(data[0])
+    for i in range(1, n):
+        completion[i, 0] = completion[i - 1, 0] + data[i, 0]
+        completion[i, 1:] = np.maximum(completion[i - 1, 1:], completion[i, :-1]) + data[i, 1:]
+
+    return completion[-1, -1]
 
 def random_order(n):
     order = list(range(n))
