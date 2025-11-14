@@ -17,8 +17,8 @@ N_iter = {
     "76" : [1000, 3000, 5000, 8000],
     "27" : [1000, 3000, 5000, 8000],
     "50_20" : [500, 1000, 2500, 5000],
+    "100_10" : [20, 30, 40, 50],
     "200_10" : [500, 1000, 2500, 5000],
-
 }
 
 IHC_N_iter = {
@@ -55,6 +55,7 @@ taboo_length = {
     "76" : [10, 15, 20, 30],
     "127" : [12, 20, 40, 60],
     "50_20" : [10, 15, 20, 25],
+    "100_10" : [15, 30, 45, 60],
     "200_10" : [20, 35, 50, 80],
 }
 
@@ -82,7 +83,4 @@ population_sizes = {
     "200_10": 400
 }
 
-compare_genetic_alg(data_48, "results_GA_48.xlsx", genetic_N_iter["48"], population_sizes["48"], "normal", selection_functions, crossover_functions, road_length, n_tries)
-compare_genetic_alg(data_76, "results_GA_76.xlsx", genetic_N_iter["76"], population_sizes["76"], "normal", selection_functions, crossover_functions, road_length, n_tries)
-compare_genetic_alg(data_127, "results_GA_127.xlsx", genetic_N_iter["127"], population_sizes["127"], "normal", selection_functions, crossover_functions, road_length, n_tries)
-compare_genetic_alg(data_200_10, "results_GA_200_10.xlsx", genetic_N_iter["200_10"], population_sizes["200_10"], "improvement", selection_functions, crossover_functions, task_completion_time, n_tries)
+compare_taboo_search(data_100_10, "results_100_10.xlsx", N_iter["100_10"], "improvement", taboo_length["100_10"], Neighborhood_types, 3, task_completion_time)

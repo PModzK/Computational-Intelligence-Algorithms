@@ -4,10 +4,10 @@ from collections import deque
 import numpy as np
 import time
 
-def taboo_search_result(data, n_iter, taboo_list_length, neighborhood: str, length_function):
+def taboo_search_result(data, n_iter, taboo_list_length, neighborhood: str, length_function, iter_type):
     current_order = random_order(len(data))
     current_length = length_function(data, current_order)
-    best_order, best_length = current_order, current_length
+    best_order, best_length = current_order.copy(), current_length
     taboo_list = deque([], maxlen=taboo_list_length)
     iteration = 0
     while iteration < n_iter:
@@ -27,10 +27,12 @@ def taboo_search_result(data, n_iter, taboo_list_length, neighborhood: str, leng
             case _:
                 "Neighborhood type error"
         current_length = length_function(data, current_order)
-        if best_length > current_length:
-            best_length = current_length
-            best_order = current_order
         iteration += 1
+        if best_length > current_length:
+            best_length = current_length.copy()
+            best_order = current_order.copy()
+            if iter_type == "improvement":
+                iteration = 0
     return [best_order, best_length]
 
 def ts_iteration_swap(data, taboo_list, current_order, best_length, length_function):
@@ -88,7 +90,7 @@ def ts_iteration_insert(data, taboo_list, current_order, best_length, length_fun
         continue
     return None
 
-def compare_taboo_search(data, filename, iteration_numbers, taboo_list_lengths, neighborhood_types, n_tries, length_function):
+def compare_taboo_search(data, filename, iteration_numbers, iter_type, taboo_list_lengths, neighborhood_types, n_tries, length_function):
     dataframe = []
     orders = []
     num_done = 0
@@ -97,7 +99,7 @@ def compare_taboo_search(data, filename, iteration_numbers, taboo_list_lengths, 
             for neighborhood_type in neighborhood_types:
                 for i in range(0,n_tries):
                     start = time.perf_counter()
-                    result = taboo_search_result(data, n_iter, taboo_list_length, neighborhood_type, length_function)
+                    result = taboo_search_result(data, n_iter, taboo_list_length, neighborhood_type, length_function, iter_type)
                     end = time.perf_counter()
                     dataframe.append([n_iter, taboo_list_length, neighborhood_type, result[1], end - start])
                     orders.append(result[0])
