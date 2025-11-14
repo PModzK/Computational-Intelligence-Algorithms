@@ -159,11 +159,12 @@ def mutate(child, mutation_rate):
 
 def genetic_algorithm_result(data, n_generations, generation_count_type, population_size, selection_function, crossover_function, length_function, survivor_percentage=0.2, mutation_rate=0.05):
     data_length = len(data)
-    population = [random_order(data_length) for _ in range(population_size)]
-    best_order = sorted(population, key=lambda x: length_function(data, x))[0]
-    best_length = length_function(data, best_order)
     generation = 0
+    population = [random_order(data_length) for _ in range(population_size)]
     pop_fitness_values = np.array([length_function(data, ind) for ind in population])
+    best_idx = np.argmin(pop_fitness_values)
+    best_order = population[best_idx].copy()
+    best_length = pop_fitness_values[best_idx]
     while generation < n_generations:
         survivor_indices = np.argsort(pop_fitness_values)[:math.ceil(population_size * survivor_percentage)]
         survivors = [population[i] for i in survivor_indices]
@@ -180,11 +181,13 @@ def genetic_algorithm_result(data, n_generations, generation_count_type, populat
         population = new_population
         pop_fitness_values = np.array([length_function(data, ind) for ind in population])
         best_idx = np.argmin(pop_fitness_values)
-        best_child = population[best_idx]
-        best_child_length = pop_fitness_values[best_idx]
-        if best_child_length < best_length:
-            best_order, best_length = best_child, best_child_length
+        best_child = population[best_idx].copy()
+        best_child_length = pop_fitness_values[best_idx].copy()
         generation += 1
+        if best_child_length < best_length:
+            best_order, best_length = best_child.copy(), best_child_length
+            if generation_count_type == "improvement":
+                generation = 0
 
     return [best_order, best_length]
 
@@ -202,9 +205,12 @@ def compare_genetic_alg(data, filename, iteration_numbers, population_size, iter
                                                       crossover_function, length_function)
                     end = time.perf_counter()
                     dataframe.append([n_iter, selection_function.__name__, crossover_function.__name__, result[1], end - start])
-                    orders.append(result[0])
+                    order = result[0].copy()
+                    for k in range(len(order)):
+                        order[k] += 1
+                    orders.append(order)
                     num_done += 1
-                    print(num_done)
+                    print(num_done, result[1])
     df_results = pd.DataFrame(dataframe, columns=["Number of generations", "Selection function", "Crossover function", "Result", "Time"])
     df_orders = pd.DataFrame(orders)
     try:

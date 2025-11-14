@@ -70,16 +70,19 @@ genetic_N_iter = {
     "48" : [400, 600, 800, 1000],
     "76" : [1400, 1600, 1800, 2000],
     "127" : [2500, 2750, 3000, 3250],
+    "100_10" : [40, 80, 120, 160],
+    "200_10" : [50, 100, 150, 200],
 }
 
 population_sizes = {
     "48" : 100,
     "76" : 200,
     "127" : 300,
+    "100_10" : 300,
+    "200_10": 400
 }
 
-compare_genetic_alg(data_48, "results_GA_48", genetic_N_iter["48"], population_sizes["48"], "normal", selection_functions, crossover_functions, road_length, n_tries
-
-                    )
-compare_genetic_alg(data_76, "results_GA_76", genetic_N_iter["76"], population_sizes["76"], "normal", selection_functions, crossover_functions, road_length, n_tries)
-compare_genetic_alg(data_127, "results_GA_127", genetic_N_iter["127"], population_sizes["127"], "normal", selection_functions, crossover_functions, road_length, n_tries)
+compare_genetic_alg(data_48, "results_GA_48.xlsx", genetic_N_iter["48"], population_sizes["48"], "normal", selection_functions, crossover_functions, road_length, n_tries)
+compare_genetic_alg(data_76, "results_GA_76.xlsx", genetic_N_iter["76"], population_sizes["76"], "normal", selection_functions, crossover_functions, road_length, n_tries)
+compare_genetic_alg(data_127, "results_GA_127.xlsx", genetic_N_iter["127"], population_sizes["127"], "normal", selection_functions, crossover_functions, road_length, n_tries)
+compare_genetic_alg(data_200_10, "results_GA_200_10.xlsx", genetic_N_iter["200_10"], population_sizes["200_10"], "improvement", selection_functions, crossover_functions, task_completion_time, n_tries)
