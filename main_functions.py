@@ -6,7 +6,7 @@ def road_length(data, order):
     order = np.array(order)
     return np.sum(data[order, np.roll(order, -1)])
 
-def task_completion_time(data, order, generation=None):
+def task_completion_time(data, order):
     data = np.array(data)
     data = data[order]
     n, m = data.shape
