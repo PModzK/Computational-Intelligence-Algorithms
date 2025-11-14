@@ -20,3 +20,8 @@ def group_aggregate_to_excel(
 
     return result
 
+group_aggregate_to_excel("results/results_IHC_76.xlsx", "results/grouped/grouped_IHC_76.xlsx", ["Number of iterations", "Iteration type", "Neighborhood structure"], ["Result", "Time"])
+group_aggregate_to_excel("results/results_IHC_127.xlsx", "results/grouped/grouped_IHC_127.xlsx", ["Number of iterations", "Iteration type", "Neighborhood structure"], ["Result", "Time"])
+group_aggregate_to_excel("results/results_IHC_50_20.xlsx", "results/grouped/grouped_IHC_50_20.xlsx", ["Number of iterations", "Iteration type", "Neighborhood structure"], ["Result", "Time"])
+group_aggregate_to_excel("results/results_IHC_100_10.xlsx", "results/grouped/grouped_IHC_100_10.xlsx", ["Number of iterations", "Iteration type", "Neighborhood structure"], ["Result", "Time"])
+group_aggregate_to_excel("results/results_IHC_200_10.xlsx", "results/grouped/grouped_IHC_200_10.xlsx", ["Number of iterations", "Iteration type", "Neighborhood structure"], ["Result", "Time"])
